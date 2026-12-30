@@ -101,7 +101,7 @@ static bool DeviceLoginAndCheckLicense() {
         return false;
     }
     std::string me;
-    if (!HttpRequest(L"/api/me", L"GET", "", Utf8ToWide(token), me)) {
+    if (!HttpRequest(L"/api/license/bedrock", L"GET", "", Utf8ToWide(token), me)) {
         MessageBoxW(nullptr, L"Не удалось загрузить аккаунт. Возможно, сервер ещё настраивается.", L"Dimonix", MB_OK | MB_ICONERROR);
         return false;
     }
