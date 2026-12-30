@@ -2,22 +2,68 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dimonix Games</title>
+<meta name="theme-color" content="#101812">
+<title>Dimonix Store — игры и активация</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1110;--panel:#14201b;--green:#32a66a;--muted:#a8b8ae}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#183b2b 0,#0b1110 55%);color:#f3fff7;font:16px/1.5 "Segoe UI",sans-serif}
-header{padding:64px 20px 34px;text-align:center}h1{font-size:clamp(38px,8vw,68px);margin:0}header p{color:var(--muted)}
-main{max-width:980px;margin:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-article{background:var(--panel);border:1px solid #294437;border-radius:22px;padding:26px;box-shadow:0 18px 50px #0005}
-.tag{color:#8fe0ad;font-weight:700;letter-spacing:.12em;font-size:12px}h2{margin:10px 0}ul{padding-left:20px;color:var(--muted);min-height:110px}
-a.btn{display:block;text-align:center;text-decoration:none;background:var(--green);color:#04150b;padding:13px;border-radius:12px;font-weight:800}
-footer{max-width:900px;margin:20px auto 60px;padding:0 20px;color:var(--muted);font-size:13px;text-align:center}
-</style></head>
+:root{color-scheme:dark;--bg:#0b100d;--surface:#141d17;--surface2:#1d2a21;--line:#2c4032;--green:#73e0a0;--text:#f2fff5;--muted:#a9b9ae;--danger:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#214a32 0,#0b100d 55%);color:var(--text);font:16px/1.5 "Segoe UI",Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1060px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0}.brand{font-weight:900;font-size:23px;letter-spacing:-.7px}.brand span{color:var(--green)}.user{color:var(--muted);font-size:13px;text-align:right}.hero{padding:42px 0 24px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.16em}.hero h1{font-size:clamp(34px,7vw,60px);line-height:1.04;margin:12px 0}.hero p{color:var(--muted);max-width:650px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}.nav button,.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:11px 16px;font-weight:700}.nav button.active,.primary{background:var(--green);color:#082012;border:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px}.card{background:linear-gradient(145deg,#19251d,#111913);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 16px 40px #0003}.card h2,.card h3{margin:8px 0}.muted{color:var(--muted)}.tag{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.12em}.btn{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:11px 17px;border-radius:14px;font-weight:800;text-decoration:none;border:0;margin-top:12px}.primary{background:var(--green);color:#082012}.secondary{display:inline-flex;align-items:center;justify-content:center}.wide{width:100%}.field{margin:14px 0}.field label{display:block;font-weight:700;margin-bottom:7px}.field input{width:100%;height:52px;border:1px solid var(--line);border-radius:14px;background:#0d150f;color:var(--text);padding:0 14px;outline:none}.field input:focus{border-color:var(--green)}.notice{padding:14px;border:1px solid var(--line);border-radius:15px;background:#101a13;color:var(--muted);font-size:13px}.status{min-height:22px;margin-top:12px;color:var(--muted);overflow-wrap:anywhere}.status.error{color:var(--danger)}.hidden{display:none!important}.code{font:800 21px ui-monospace,monospace;letter-spacing:.08em;overflow-wrap:anywhere;color:var(--green);padding:12px;background:#0b140e;border-radius:12px;margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{font-size:11px;padding:4px 9px;border-radius:99px;background:#1d3b29;color:var(--green);font-weight:800}.product-icon{font-size:42px;margin:10px 0}.small{font-size:12px}.order{border-top:1px solid var(--line);padding:14px 0}.empty{padding:24px;text-align:center;color:var(--muted)}footer{text-align:center;color:var(--muted);font-size:12px;padding:40px 10px}
+@media(max-width:560px){.wrap{padding:15px}.top{align-items:flex-start}.hero{padding-top:25px}.nav button{flex:1}.row.mobile{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
 <body>
-<header><div class="tag">DIMONIX GAMES</div><h1>Играй в свой мир.</h1><p>Две независимые voxel sandbox игры. Получение бесплатно.</p></header>
+<div class="wrap">
+<header class="top"><div class="brand">DIMONIX <span>STORE</span></div><div class="user" id="accountLabel">Проверяем Chatly ID…</div></header>
+<section class="hero"><div class="eyebrow">DIMONIX GAMES · STORE & ACTIVATION</div><h1>Твои игры.<br>Твой аккаунт.</h1><p>Войди через настоящий Chatly ID, получай демонстрационные коды, активируй свои игры и сохраняй покупки в личном кабинете.</p></section>
+<nav class="nav" aria-label="Разделы">
+<button class="active" data-page="home">Главная</button><button data-page="activate">Активировать</button><button data-page="store">Магазин</button><button data-page="library">Мои игры</button><button data-page="orders">Мои покупки</button>
+</nav>
 <main>
-<article><div class="tag">C++ · WINDOWS FIRST</div><h2>Bedrock by Dimonix</h2><p>Воксельный мир с исследованием, строительством и выживанием.</p><ul><li>Открытый мир и биомы</li><li>Освещение, вода и эффекты</li><li>Ресурсы, предметы и противники</li><li>План: Android; консоли — только при официальном доступе</li></ul><a class="btn" href="https://github.com/Dimonix-Developer/Minecraft-Bedrock-by-Dimonix">Получить бесплатно</a></article>
-<article><div class="tag">JAVA 21+ · DESKTOP</div><h2>Java by Dimonix</h2><p>Настольная версия с отдельной системой активации Dimonix.</p><ul><li>Открытый воксельный мир и биомы</li><li>Графика, освещение и вода</li><li>Выживание, строительство и крафт</li><li>Код доступа выдаёт собственный сервер игры</li></ul><a class="btn" href="https://github.com/Dimonix-Developer/Minecraft-Java-by-Dimonix-">Получить бесплатно</a></article>
+<section id="page-home" class="page">
+<div class="grid">
+<article class="card"><div class="tag">CHATLY ID</div><h2 id="welcomeTitle">Вход не выполнен</h2><p class="muted" id="welcomeText">Для покупок и активации войди через Chatly ID.</p><button id="loginButton" class="btn primary">Войти через Chatly ID</button><button id="logoutButton" class="btn secondary hidden">Выйти</button></article>
+<article class="card"><div class="tag">АКТИВАЦИЯ</div><h2>Один код — одна активация</h2><p class="muted">Код привязывается к твоему Chatly ID. Повторно использовать его нельзя.</p><button class="btn secondary" data-go="activate">Ввести код</button></article>
+<article class="card"><div class="tag">DEMO STORE</div><h2>Демонстрационные заказы</h2><p class="muted">Кнопка «Купить» не списывает деньги. После оформления появится код и письмо-подтверждение.</p><button class="btn secondary" data-go="store">Открыть магазин</button></article>
+</div>
+</section>
+<section id="page-activate" class="page hidden">
+<div class="card"><div class="tag">АКТИВАЦИЯ ИГРЫ</div><h2>Введи код</h2><p class="muted">Вставь код из письма или из раздела «Мои покупки». Код активируется только один раз.</p>
+<div class="field"><label for="activationCode">Код активации</label><input id="activationCode" inputmode="numeric" autocomplete="off" maxlength="25" placeholder="15 или 25 цифр"></div>
+<div class="field"><label for="activationGame">Игра</label><select id="activationGame"><option value="java">Minecraft Java by Dimonix</option><option value="bedrock">Minecraft Bedrock by Dimonix</option></select></div>
+<button id="activateButton" class="btn primary wide">Активировать</button><div id="activationStatus" class="status"></div>
+</div></section>
+<section id="page-store" class="page hidden">
+<div class="notice">Демонстрационный магазин: настоящей оплаты нет, деньги не списываются. После нажатия «Купить» создаётся тестовый заказ и уникальный код.</div><div class="grid" style="margin-top:16px">
+<article class="card"><div class="tag">JAVA 21+ · DESKTOP</div><div class="product-icon">☕</div><h2>Minecraft Java by Dimonix</h2><p class="muted">Независимая настольная voxel sandbox игра для Windows.</p><span class="pill">Демо-покупка</span><button class="btn primary wide buyButton" data-game="java">Купить</button></article>
+<article class="card"><div class="tag">C++ · WINDOWS FIRST</div><div class="product-icon">🧱</div><h2>Minecraft Bedrock by Dimonix</h2><p class="muted">Независимая voxel sandbox игра с собственным миром.</p><span class="pill">Демо-покупка</span><button class="btn primary wide buyButton" data-game="bedrock">Купить</button></article>
+</div><div id="purchaseStatus" class="status"></div><div id="purchaseResult" class="card hidden" style="margin-top:16px"></div>
+</section>
+<section id="page-library" class="page hidden"><div class="card"><div class="tag">МОЯ БИБЛИОТЕКА</div><h2>Активированные игры</h2><div id="licensesList" class="empty">Войди в Chatly ID, чтобы увидеть лицензии.</div></div></section>
+<section id="page-orders" class="page hidden"><div class="card"><div class="tag">ИСТОРИЯ ЗАКАЗОВ</div><h2>Мои покупки</h2><p class="muted">Здесь можно повторно посмотреть код, даже если письмо потерялось.</p><div id="ordersList" class="empty">Войди в Chatly ID, чтобы увидеть покупки.</div></div></section>
 </main>
-<footer>Это независимые проекты Dimonix, не связанные с Mojang или Microsoft. Названия используются для обозначения жанра/совместимого направления; официальные игровые файлы и лицензии не предоставляются.</footer>
+<footer>Dimonix Store · Демонстрационные заказы не являются настоящей оплатой или фискальными чеками.<br>Независимые проекты Dimonix, не связанные с Mojang или Microsoft.</footer>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+const firebaseConfig={apiKey:"AIzaSyD3Er2iVYH6G5vj3YdF6Cj34EJXIXyEiiU",authDomain:"chatly-19613.firebaseapp.com",projectId:"chatly-19613",storageBucket:"chatly-19613.firebasestorage.app",messagingSenderId:"1080401916394",appId:"1:1080401916394:web:a7fb0c1c5807d0744c8293",measurementId:"G-N7J83W8FK7"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app);
+const CHATLY_URL="https://dimonix-developer.github.io/chatly-id/";
+const API_BASE="https://dimonix-server-minecraft.onrender.com";
+let currentUser=null;
+const $=id=>document.getElementById(id);
+function showPage(name){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$("page-"+name).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===name));if(name==="library"||name==="orders")loadAccountData();}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+function login(){const returnUrl=location.origin+location.pathname;location.href=CHATLY_URL+"?returnUrl="+encodeURIComponent(returnUrl);}
+$("loginButton").onclick=login;
+$("logoutButton").onclick=async()=>{await signOut(auth);location.reload();};
+function setStatus(id,msg,error=false){$(id).textContent=msg;$(id).classList.toggle("error",error);}
+async function api(path,body){if(!currentUser)throw new Error("Сначала войди через Chatly ID.");const token=await currentUser.getIdToken();const response=await fetch(API_BASE+path,{method:body?"POST":"GET",headers:{"Authorization":"Bearer "+token,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});let data={};try{data=await response.json();}catch{}if(!response.ok)throw new Error(data.error||"Ошибка сервера ("+response.status+").");return data;}
+function gameName(g){return g==="java"?"Minecraft Java by Dimonix":"Minecraft Bedrock by Dimonix";}
+onAuthStateChanged(auth,async user=>{currentUser=user;$("accountLabel").textContent=user?(user.email||"Chatly ID подключён"):"Гость";$("welcomeTitle").textContent=user?"Ты вошёл в Chatly ID":"Вход не выполнен";$("welcomeText").textContent=user?"Аккаунт подключён. Покупки и лицензии будут привязаны к этому аккаунту.":"Войди через Chatly ID, чтобы активировать игры и сохранять покупки.";$("loginButton").classList.toggle("hidden",!!user);$("logoutButton").classList.toggle("hidden",!user);if(user)loadAccountData();});
+async function loadAccountData(){if(!currentUser)return;try{const data=await api("/api/me");$("licensesList").innerHTML=data.licenses.length?data.licenses.map(x=>'<div class="order"><div class="row"><strong>'+gameName(x.game)+'</strong><span class="pill">АКТИВИРОВАНО</span></div><div class="small muted">Дата: '+new Date(x.activatedAt).toLocaleString("ru-RU")+'</div></div>').join(""):'<div class="empty">Пока нет активированных игр.</div>';$("ordersList").innerHTML=data.orders.length?data.orders.map(x=>'<div class="order"><div class="row"><strong>'+gameName(x.game)+'</strong><span class="pill">ДЕМО · ГОТОВО</span></div><div class="small muted">Заказ: '+x.orderId+' · '+new Date(x.createdAt).toLocaleString("ru-RU")+'</div><div class="code">'+x.code+'</div><div class="small muted">Статус кода: '+(x.used?"уже активирован":"ожидает активации")+'</div><button class="secondary copyCode" data-code="'+x.code+'">Скопировать код</button></div>').join(""):'<div class="empty">Покупок пока нет.</div>';document.querySelectorAll(".copyCode").forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.code));}catch(e){$("licensesList").textContent=e.message;$("ordersList").textContent=e.message;}}
+document.querySelectorAll(".buyButton").forEach(b=>b.onclick=async()=>{if(!currentUser){login();return;}b.disabled=true;setStatus("purchaseStatus","Создаём демонстрационный заказ…");$("purchaseResult").classList.add("hidden");try{const result=await api("/api/purchase",{game:b.dataset.game});$("purchaseResult").classList.remove("hidden");$("purchaseResult").innerHTML='<div class="tag">ЗАКАЗ ГОТОВ</div><h2>Демонстрационная покупка оформлена!</h2><p class="muted">'+gameName(result.game)+'</p><div class="code">'+result.code+'</div><p class="small muted">Код также сохранён в разделе «Мои покупки». '+(result.emailSent?"Письмо отправлено на "+result.email+".":"Письмо не отправлено — код сохранён в личном кабинете.")+'</p><button class="btn primary" id="copyNewCode">Скопировать код</button> <button class="btn secondary" id="activateNewCode">Активировать</button>'; $("copyNewCode").onclick=()=>navigator.clipboard.writeText(result.code);$("activateNewCode").onclick=()=>{$("activationCode").value=result.code;showPage("activate");};setStatus("purchaseStatus","Готово. Настоящая оплата не производилась.");await loadAccountData();}catch(e){setStatus("purchaseStatus",e.message,true);}finally{b.disabled=false;}});
+$("activateButton").onclick=async()=>{const code=$("activationCode").value.trim();const game=$("activationGame").value;if(!/^\d{15}$|^\d{25}$/.test(code)){setStatus("activationStatus","Нужен код из 15 или 25 цифр.",true);return;}const b=$("activateButton");b.disabled=true;setStatus("activationStatus","Проверяем код…");try{const result=await api("/api/activate",{code,game});setStatus("activationStatus","Успешно! "+gameName(game)+" активирована.");await loadAccountData();}catch(e){setStatus("activationStatus",e.message,true);}finally{b.disabled=false;}};
+</script>
 </body></html>
