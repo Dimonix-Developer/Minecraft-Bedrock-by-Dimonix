@@ -37,7 +37,7 @@ static void Paint(HWND hwnd, HDC target) {
     for (int y = 0; y < height; y += 3) {
         int t = y * 24 / (height ? height : 1);
         COLORREF c = RGB(9 + t / 3, 25 + t, 19 + t / 2);
-        RECT band{0, y, width, min(y + 3, height)};
+        RECT band{0, y, width, (y + 3 < height ? y + 3 : height)};
         Fill(buffer, band, c);
     }
 
