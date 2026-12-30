@@ -31,7 +31,7 @@ Set these in the Render service dashboard; never commit them to GitHub and never
 
 - `CHATLY_SERVICE_ACCOUNT_JSON`: service-account JSON from Firebase project `chatly-19613` (server-side token verification).
 - `MINECRAFT_SERVICE_ACCOUNT_JSON`: service-account JSON from Firebase project `dimonix-server-minecraft` (Firestore Admin access).
-- `CODE_ENCRYPTION_KEY`: 64 hexadecimal characters (32 bytes). Keep a secure backup; changing it prevents recovery of existing order codes.
+- `CODE_ENCRYPTION_KEY`: a randomly generated secret of at least 32 characters. The server derives its 32-byte AES-256 key from this value using SHA-256. Keep it unchanged and backed up; changing it prevents recovery of existing order codes.
 - `RESEND_API_KEY`: optional Resend API key for email.
 - `MAIL_FROM`: optional verified sender address, e.g. `Dimonix Store <orders@your-verified-domain.example>`.
 - `PORT`: supplied by Render.
