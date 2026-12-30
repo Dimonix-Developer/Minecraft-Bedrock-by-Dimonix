@@ -46,3 +46,20 @@ The Bedrock-inspired UI will adapt to:
 - Cross-platform rendering/input layer, selected for Windows and Android support
 
 This is a staged roadmap. Features are not considered complete until implemented and tested on their target platforms.
+## Current Windows prototype
+
+The repository now includes a first native Windows shell: a Dimonix-branded startup screen followed by a main menu with Play, Settings and About entries. This is an interface milestone only; the 3D world, player and block mechanics are not implemented yet. The Play entry currently displays a milestone notice.
+
+### Build on Windows
+
+1. Install Visual Studio 2022 Build Tools with the **Desktop development with C++** workload and CMake.
+2. Open PowerShell in the repository folder.
+3. Run:
+
+```powershell
+cmake -S . -B build -A x64
+cmake --build build --config Release
+.\build\Release\MinecraftBedrockByDimonix.exe
+```
+
+A GitHub Actions workflow also builds the Windows executable on pushes to `main`; download it from the workflow run's Artifacts section after a successful run.
