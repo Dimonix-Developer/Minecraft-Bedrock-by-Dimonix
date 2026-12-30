@@ -1,6 +1,7 @@
 #define UNICODE
 #define _UNICODE
 #include <windows.h>
+#include <windowsx.h>
 #include <string>
 
 static const wchar_t* CLASS_NAME = L"DimonixBedrockWindow";
