@@ -1,65 +1,72 @@
-# Minecraft Bedrock by Dimonix
+# Dimonix Games
 
-An original C++ voxel sandbox game with a Bedrock-inspired, cross-device design.
+Independent voxel sandbox game prototypes by Dimonix. The repository also hosts the Dimonix Store demo site and activation API.
 
-> Independent project by Dimonix. Not affiliated with Mojang or Microsoft. It will use original code, branding, UI artwork, textures and sounds—not Minecraft's proprietary files or Xbox branding assets.
+## Projects
+- **Minecraft Bedrock by Dimonix** — original C++ voxel sandbox project.
+- **Minecraft Java by Dimonix** — separate Java desktop project: https://github.com/Dimonix-Developer/Minecraft-Java-by-Dimonix-
 
-## Target platforms
+These are independent projects, not affiliated with Mojang or Microsoft. They do not provide official Minecraft files or licenses.
 
-- **Windows PC:** primary desktop application and first release target.
-- **Android phones/tablets:** planned mobile build with touch controls and adaptive UI.
-- **Xbox consoles:** long-term target, subject to Microsoft's official developer access, platform SDK, certification and publishing requirements. A regular Windows build cannot simply be installed on an Xbox.
+## Dimonix Store
+GitHub Pages site: `docs/index.html`
 
-## Startup and interface
+The site includes:
+- Chatly ID sign-in using the existing `chatly-19613` Firebase Authentication project.
+- Demo store checkout (no real payment and no card collection).
+- One-time numeric activation codes (15 or 25 digits).
+- User-bound activation and license records.
+- "My purchases" recovery page for previously issued codes.
+- Optional email confirmation via Resend. The email clearly says it is a demo order, not a real payment receipt.
 
-The game will have an original cinematic console-style startup screen inspired by the clean presentation of console games. It may use a custom animation, sound and Dimonix logo. It will not reproduce the official Xbox splash screen, logo animation or proprietary audio.
+## Backend
+- `server/index.js` — Node.js/Express API.
+- `package.json` — server dependencies.
+- `firestore.rules` — deny-all client rules; all writes happen through Firebase Admin SDK.
+- Firebase project `chatly-19613` is used only to verify Chatly ID accounts.
+- Firebase project `dimonix-server-minecraft` stores activation codes, orders, and licenses.
 
-The Bedrock-inspired UI will adapt to:
-- Keyboard and mouse on Windows
-- Touch controls on Android
-- Controller navigation on supported devices
+### Required protected environment variables
+Set these in the Render service dashboard; never commit them to GitHub and never paste private keys into public issues or source files.
 
-## Planned gameplay
+- `CHATLY_SERVICE_ACCOUNT_JSON`: service-account JSON from Firebase project `chatly-19613` (server-side token verification).
+- `MINECRAFT_SERVICE_ACCOUNT_JSON`: service-account JSON from Firebase project `dimonix-server-minecraft` (Firestore Admin access).
+- `CODE_ENCRYPTION_KEY`: 64 hexadecimal characters (32 bytes). Keep a secure backup; changing it prevents recovery of existing order codes.
+- `RESEND_API_KEY`: optional Resend API key for email.
+- `MAIL_FROM`: optional verified sender address, e.g. `Dimonix Store <orders@your-verified-domain.example>`.
+- `PORT`: supplied by Render.
 
-- Block-based 3D worlds and procedural terrain
-- First-person movement, camera and collision
-- Mining and placing blocks
-- Hotbar, inventory and crafting
-- Survival and Creative modes
-- Health, hunger, day/night and creatures
-- World save/load
-- Graphics, audio and control settings
+### Firebase setup
+1. Open Firebase Console and select `dimonix-server-minecraft`.
+2. Create the Firestore database.
+3. Publish `firestore.rules` to that project's Firestore rules.
+4. Create a service account for this project and keep its JSON private.
+5. In `chatly-19613`, create a separate service account for server-side verification of Chatly ID tokens.
+6. Add both JSON documents as protected environment variables in Render.
 
-## Development roadmap
+Do not put service-account JSON or email API keys in the website JavaScript. Firestore rules deny all direct browser access by design; the trusted server uses Firebase Admin SDK.
 
-1. **Windows prototype:** startup screen, main menu, player, camera and a small block world.
-2. Chunk generation, mining, placement and hotbar.
-3. Inventory, crafting and world persistence.
-4. Survival systems, creatures, sound and settings.
-5. Android build with touch UI and mobile performance work.
-6. Investigate Xbox release requirements and pursue official access if available.
+### Deploy backend on Render
+Create a Web Service from this GitHub repository:
+- Runtime: Node
+- Branch: `main`
+- Build command: `npm install`
+- Start command: `npm start`
+- Health check: `/api/health`
+- Free plan can sleep when idle; first request may take time to wake it.
 
-## Technology
+The frontend currently expects `https://dimonix-server-minecraft.onrender.com`. If Render gives a different hostname, update `API_BASE` in `docs/index.html`.
 
-- C++17 or newer
-- CMake
-- Cross-platform rendering/input layer, selected for Windows and Android support
+### Chatly ID redirect
+The Chatly ID site now allows the exact return path `/Minecraft-Bedrock-by-Dimonix/`. The store and Chatly ID pages share the GitHub Pages origin and Firebase Auth project.
 
-This is a staged roadmap. Features are not considered complete until implemented and tested on their target platforms.
-## Current Windows prototype
+### API
+- `GET /api/health`
+- `GET /api/me` (Chatly ID Firebase ID token required)
+- `POST /api/purchase` with `{"game":"java"}` or `{"game":"bedrock"}`
+- `POST /api/activate` with `{"game":"java","code":"15-or-25-digits"}`
 
-The repository now includes a first native Windows shell: a Dimonix-branded startup screen followed by a main menu with Play, Settings and About entries. This is an interface milestone only; the 3D world, player and block mechanics are not implemented yet. The Play entry currently displays a milestone notice.
+The backend generates codes with Node's cryptographic random generator (not an AI guess), stores SHA-256 hashes for redemption, and stores an encrypted recovery copy in private order records. Redemption is a Firestore transaction and cannot be reused. Purchase-created codes are bound to the Chatly UID that placed the order.
 
-### Build on Windows
-
-1. Install Visual Studio 2022 Build Tools with the **Desktop development with C++** workload and CMake.
-2. Open PowerShell in the repository folder.
-3. Run:
-
-```powershell
-cmake -S . -B build -A x64
-cmake --build build --config Release
-.\build\Release\MinecraftBedrockByDimonix.exe
-```
-
-A GitHub Actions workflow also builds the Windows executable on pushes to `main`; download it from the workflow run's Artifacts section after a successful run.
+## Demo-only notice
+The "Buy" button does not charge money. No card details are requested. The generated email is a demo order confirmation, not a fiscal receipt and not proof of payment.
