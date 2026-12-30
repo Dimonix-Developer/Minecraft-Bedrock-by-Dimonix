@@ -70,3 +70,14 @@ The backend generates codes with Node's cryptographic random generator (not an A
 
 ## Demo-only notice
 The "Buy" button does not charge money. No card details are requested. The generated email is a demo order confirmation, not a fiscal receipt and not proof of payment.
+
+
+## Separate Windows launcher and splash
+The Windows build now produces three separate files:
+- `DimonixBedrockLauncher.exe` — start this file first.
+- `DimonixBedrockSplash.exe` — separate branded splash window, launched by the launcher.
+- `MinecraftBedrockByDimonix.exe` — the current game prototype.
+
+Keep all three files together in the same folder and run `DimonixBedrockLauncher.exe`. The launcher waits for the splash to close, then starts the game. The splash is a separate executable, not compiled into the game EXE.
+
+The current game remains an early Windows UI prototype with account/license flow; it is not yet a complete 3D Minecraft-compatible game.
