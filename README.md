@@ -1,36 +1,48 @@
 # Minecraft Bedrock by Dimonix
 
-An original C++ voxel sandbox project with a Bedrock-inspired presentation and controls.
+An original C++ voxel sandbox game with a Bedrock-inspired, cross-device design.
 
-> Independent fan-inspired project. Not affiliated with Mojang or Microsoft. It does not include Minecraft's proprietary source code, textures, sounds, or other paid assets.
+> Independent project by Dimonix. Not affiliated with Mojang or Microsoft. It will use original code, branding, UI artwork, textures and sounds—not Minecraft's proprietary files or Xbox branding assets.
+
+## Target platforms
+
+- **Windows PC:** primary desktop application and first release target.
+- **Android phones/tablets:** planned mobile build with touch controls and adaptive UI.
+- **Xbox consoles:** long-term target, subject to Microsoft's official developer access, platform SDK, certification and publishing requirements. A regular Windows build cannot simply be installed on an Xbox.
+
+## Startup and interface
+
+The game will have an original cinematic console-style startup screen inspired by the clean presentation of console games. It may use a custom animation, sound and Dimonix logo. It will not reproduce the official Xbox splash screen, logo animation or proprietary audio.
+
+The Bedrock-inspired UI will adapt to:
+- Keyboard and mouse on Windows
+- Touch controls on Android
+- Controller navigation on supported devices
 
 ## Planned gameplay
 
-- Procedurally generated block terrain
+- Block-based 3D worlds and procedural terrain
 - First-person movement, camera and collision
-- Block breaking and placement
+- Mining and placing blocks
 - Hotbar, inventory and crafting
 - Survival and Creative modes
-- Health, hunger, day/night and basic creatures
+- Health, hunger, day/night and creatures
 - World save/load
-- Configurable controls and graphics
+- Graphics, audio and control settings
 
-## Bedrock-inspired experience
+## Development roadmap
 
-The target interface is designed around a clean, controller-friendly layout: large menu tiles, accessible settings, clear touch/controller/keyboard prompts, and a compact HUD. This is an original interface, not a pixel-perfect copy.
-
-## Development stages
-
-1. Rendering foundation, player movement and a small block world
-2. Chunk generation, block interaction and hotbar
-3. Inventory, crafting and world persistence
-4. Survival systems, creatures and sound
-5. UI polish, settings, performance and testing
+1. **Windows prototype:** startup screen, main menu, player, camera and a small block world.
+2. Chunk generation, mining, placement and hotbar.
+3. Inventory, crafting and world persistence.
+4. Survival systems, creatures, sound and settings.
+5. Android build with touch UI and mobile performance work.
+6. Investigate Xbox release requirements and pursue official access if available.
 
 ## Technology
 
-- C++17
+- C++17 or newer
 - CMake
-- Rendering and windowing dependencies will be documented with the first playable build.
+- Cross-platform rendering/input layer, selected for Windows and Android support
 
-The repository will grow in tested, playable stages. The feature list above is a roadmap, not a claim that every feature is already implemented.
+This is a staged roadmap. Features are not considered complete until implemented and tested on their target platforms.
