@@ -15,8 +15,9 @@ try {
   const gameApp=initializeApp({credential:cert(parseService("MINECRAFT_SERVICE_ACCOUNT_JSON"))},"minecraft-data");
   chatlyAuth=getAuth(chatlyApp);
   db=getFirestore(gameApp);
-  encKey=Buffer.from(process.env.CODE_ENCRYPTION_KEY,"hex");
-  if(encKey.length!==32) throw new Error("CODE_ENCRYPTION_KEY must be 64 hex characters.");
+  const encryptionSecret=process.env.CODE_ENCRYPTION_KEY;
+  if(encryptionSecret.length<32) throw new Error("CODE_ENCRYPTION_KEY must contain at least 32 characters.");
+  encKey=createHash("sha256").update(encryptionSecret,"utf8").digest();
 } catch(e) { configError=e.message; console.error("API setup incomplete:",configError); }
 const app=express();
 const allowedOrigins=new Set(["https://dimonix-developer.github.io","http://localhost:5500","http://127.0.0.1:5500"]);
