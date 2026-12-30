@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // All reads and writes go through the trusted server using Firebase Admin.
+    // Never allow browser clients to create or redeem activation codes directly.
+    match /activationCodes/{codeHash} {
+      allow read, write: if false;
+    }
+    match /users/{uid} {
+      allow read, write: if false;
+      match /licenses/{game} {
+        allow read, write: if false;
+      }
+    }
+    match /orders/{orderId} {
+      allow read, write: if false;
+    }
+  }
+}
