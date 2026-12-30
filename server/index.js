@@ -37,5 +37,65 @@ app.get("/api/me",auth,async(req,res)=>{try{const uid=req.user.uid;const [licens
 app.post("/api/purchase",auth,async(req,res)=>{const game=req.body?.game;if(!validGame(game))return res.status(400).json({error:"Неизвестная игра."});try{const uid=req.user.uid;const license=await db.collection("users").doc(uid).collection("licenses").doc(game).get();if(license.exists)return res.status(409).json({error:"Эта игра уже активирована в твоём аккаунте."});let code,codeHash,codeRef;for(let i=0;i<8;i++){code=newCode(randomInt(0,2)?15:25);codeHash=hashCode(code);codeRef=db.collection("activationCodes").doc(codeHash);const exists=await codeRef.get();if(!exists.exists)break;code=null;}if(!code)return res.status(503).json({error:"Не удалось создать уникальный код. Попробуй ещё раз."});const orderRef=db.collection("orders").doc();await db.runTransaction(async tx=>{const freshLicense=await tx.get(db.collection("users").doc(uid).collection("licenses").doc(game));const freshCode=await tx.get(codeRef);if(freshLicense.exists)throw new Error("ALREADY_ACTIVE");if(freshCode.exists)throw new Error("CODE_COLLISION");tx.create(codeRef,{game,status:"unused",createdAt:FieldValue.serverTimestamp(),orderId:orderRef.id,uid});tx.create(orderRef,{uid,game,codeHash,encryptedCode:encryptCode(code),createdAt:FieldValue.serverTimestamp(),usedAt:null,kind:"demo"});});let emailSent=false;try{emailSent=await sendReceipt(req.user.email,game,code,orderRef.id);}catch(e){console.error("Email send failed:",e.message);}await orderRef.set({emailSent,emailSentAt:emailSent?FieldValue.serverTimestamp():null,emailStatus:emailSent?"sent":(!process.env.RESEND_API_KEY||!process.env.MAIL_FROM?"not_configured":"failed")},{merge:true});res.json({ok:true,game,orderId:orderRef.id,code,email:req.user.email,emailSent,emailStatus:emailSent?"sent":(!process.env.RESEND_API_KEY||!process.env.MAIL_FROM?"not_configured":"failed"),mode:"demo"});}catch(e){if(e.message==="ALREADY_ACTIVE")return res.status(409).json({error:"Эта игра уже активирована в твоём аккаунте."});console.error(e);res.status(500).json({error:"Не удалось оформить демонстрационный заказ."});}});
 app.post("/api/orders/:orderId/resend-email",auth,async(req,res)=>{try{const ref=db.collection("orders").doc(req.params.orderId);const snap=await ref.get();if(!snap.exists||snap.data().uid!==req.user.uid)return res.status(404).json({error:"Заказ не найден."});const order=snap.data();const code=decryptCode(order.encryptedCode);const sent=await sendReceipt(req.user.email,order.game,code,ref.id);if(!sent)return res.status(503).json({error:"Почта ещё не настроена на сервере. Заказ и код сохранены."});await ref.set({emailSent:true,emailSentAt:FieldValue.serverTimestamp(),emailStatus:"sent"},{merge:true});res.json({ok:true,emailSent:true,email:req.user.email});}catch(e){console.error("Resend email failed:",e.message);res.status(502).json({error:"Не удалось отправить письмо. Попробуй позже."});}});
 app.post("/api/activate",auth,async(req,res)=>{const {code,game}=req.body||{};if(!validGame(game)||typeof code!=="string"||!(/^[0-9]{15}$/.test(code)||/^[0-9]{25}$/.test(code)))return res.status(400).json({error:"Проверь игру и код из 15 или 25 цифр."});const codeHash=hashCode(code),codeRef=db.collection("activationCodes").doc(codeHash),licenseRef=db.collection("users").doc(req.user.uid).collection("licenses").doc(game);try{await db.runTransaction(async tx=>{const [codeSnap,licenseSnap]=await Promise.all([tx.get(codeRef),tx.get(licenseRef)]);if(licenseSnap.exists)throw new Error("ALREADY_ACTIVE");if(!codeSnap.exists)throw new Error("NOT_FOUND");const data=codeSnap.data();if(data.game!==game)throw new Error("WRONG_GAME");if(data.uid&&data.uid!==req.user.uid)throw new Error("WRONG_OWNER");if(data.status!=="unused")throw new Error("USED");tx.update(codeRef,{status:"used",usedBy:req.user.uid,usedAt:FieldValue.serverTimestamp()});tx.set(licenseRef,{game,activatedAt:FieldValue.serverTimestamp(),codeHash});if(data.orderId){tx.update(db.collection("orders").doc(data.orderId),{usedAt:FieldValue.serverTimestamp()});}});res.json({ok:true,game,activated:true});}catch(e){const errors={ALREADY_ACTIVE:"Эта игра уже активирована в твоём аккаунте.",NOT_FOUND:"Такого кода нет.",WRONG_GAME:"Этот код предназначен для другой игры.",WRONG_OWNER:"Этот код привязан к другому Chatly ID.",USED:"Этот код уже использован."};if(errors[e.message])return res.status(409).json({error:errors[e.message]});console.error(e);res.status(500).json({error:"Не удалось активировать код."});}});
+
+function digest(value){return createHash("sha256").update(value).digest("hex");}
+app.post("/api/device/start",async(req,res)=>{
+  if(!db||encKey.length!==32)return res.status(503).json({error:"Сервер ещё не подключён к Firebase."});
+  try{
+    const sessionId=randomBytes(16).toString("hex");
+    const deviceSecret=randomBytes(32).toString("hex");
+    const userCode=randomBytes(8).toString("hex").toUpperCase();
+    const expiresAt=Date.now()+5*60*1000;
+    await db.collection("deviceSessions").doc(sessionId).create({
+      secretHash:digest(deviceSecret),userCodeHash:digest(userCode),status:"pending",
+      expiresAt,createdAt:FieldValue.serverTimestamp()
+    });
+    const verificationUrl="https://dimonix-developer.github.io/Minecraft-Bedrock-by-Dimonix/?deviceSession="+encodeURIComponent(sessionId)+"&userCode="+encodeURIComponent(userCode);
+    res.json({ok:true,sessionId,deviceSecret,userCode,verificationUrl,expiresIn:300});
+  }catch(e){console.error("Device start failed:",e);res.status(500).json({error:"Не удалось начать вход на устройстве."});}
+});
+app.post("/api/device/approve",auth,async(req,res)=>{
+  const {sessionId,userCode}=req.body||{};
+  if(typeof sessionId!=="string"||typeof userCode!=="string")return res.status(400).json({error:"Не хватает данных подтверждения."});
+  try{
+    const ref=db.collection("deviceSessions").doc(sessionId);
+    await db.runTransaction(async tx=>{
+      const snap=await tx.get(ref);
+      if(!snap.exists)throw new Error("NOT_FOUND");
+      const data=snap.data();
+      if(data.status!=="pending")throw new Error("NOT_PENDING");
+      if(data.expiresAt<Date.now())throw new Error("EXPIRED");
+      if(data.userCodeHash!==digest(userCode.trim().toUpperCase()))throw new Error("BAD_CODE");
+      tx.update(ref,{status:"approved",uid:req.user.uid,email:req.user.email,encryptedToken:encryptCode(req.headers.authorization.slice(7)),approvedAt:FieldValue.serverTimestamp()});
+    });
+    res.json({ok:true,approved:true});
+  }catch(e){
+    const messages={NOT_FOUND:"Запрос входа не найден.",NOT_PENDING:"Этот запрос уже подтверждён или закрыт.",EXPIRED:"Код входа истёк. Запусти вход в игре заново.",BAD_CODE:"Код не совпадает. Проверь его на экране игры."};
+    res.status(400).json({error:messages[e.message]||"Не удалось подтвердить вход."});
+  }
+});
+app.post("/api/device/poll",async(req,res)=>{
+  const {sessionId,deviceSecret}=req.body||{};
+  if(typeof sessionId!=="string"||typeof deviceSecret!=="string")return res.status(400).json({error:"Неверные данные устройства."});
+  try{
+    const ref=db.collection("deviceSessions").doc(sessionId);
+    let response={status:"pending"};
+    await db.runTransaction(async tx=>{
+      const snap=await tx.get(ref);
+      if(!snap.exists)throw new Error("NOT_FOUND");
+      const data=snap.data();
+      if(data.secretHash!==digest(deviceSecret))throw new Error("BAD_SECRET");
+      if(data.expiresAt<Date.now()){tx.delete(ref);throw new Error("EXPIRED");}
+      if(data.status==="approved"){
+        response={status:"approved",idToken:decryptCode(data.encryptedToken),email:data.email||""};
+        tx.update(ref,{status:"consumed",encryptedToken:FieldValue.delete(),consumedAt:FieldValue.serverTimestamp()});
+      }else if(data.status==="consumed")throw new Error("CONSUMED");
+    });
+    res.json(response);
+  }catch(e){
+    const messages={NOT_FOUND:"Сеанс входа не найден.",BAD_SECRET:"Проверка устройства не пройдена.",EXPIRED:"Время входа истекло. Запусти его заново.",CONSUMED:"Этот сеанс уже использован."};
+    res.status(400).json({error:messages[e.message]||"Не удалось проверить вход."});
+  }
+});
 const port=process.env.PORT||3000;
 app.listen(port,"0.0.0.0",()=>console.log("Dimonix activation API listening on "+port));
