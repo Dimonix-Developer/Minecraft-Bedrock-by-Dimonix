@@ -105,7 +105,7 @@ static bool DeviceLoginAndCheckLicense() {
         MessageBoxW(nullptr, L"Не удалось загрузить аккаунт. Возможно, сервер ещё настраивается.", L"Dimonix", MB_OK | MB_ICONERROR);
         return false;
     }
-    if (me.find("\"game\":\"bedrock\"") == std::string::npos) {
+    if (me.find("\"active\":true") == std::string::npos) {
         ShellExecuteW(nullptr, L"open", STORE_URL, nullptr, nullptr, SW_SHOWNORMAL);
         MessageBoxW(nullptr, L"Chatly ID подключён, но Minecraft Bedrock by Dimonix ещё не активирована.\nОткрой Dimonix Store, создай демо-заказ и активируй код. Затем снова нажми PLAY.", L"Нужна активация", MB_OK | MB_ICONINFORMATION);
         return false;
