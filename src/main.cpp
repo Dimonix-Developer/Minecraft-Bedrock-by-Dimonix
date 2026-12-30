@@ -12,7 +12,6 @@ static const wchar_t* CLASS_NAME = L"DimonixBedrockWindow";
 static const wchar_t* API_HOST = L"dimonix-server-minecraft.onrender.com";
 static const wchar_t* STORE_URL = L"https://dimonix-developer.github.io/Minecraft-Bedrock-by-Dimonix/";
 static bool g_menu = false, g_busy = false, g_hasLicense = false;
-static ULONGLONG g_started = 0;
 static const UINT WM_AUTH_DONE = WM_APP + 7;
 
 static std::wstring Utf8ToWide(const std::string& value) {
@@ -153,10 +152,7 @@ static void Paint(HWND hwnd, HDC dc) {
 }
 static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch(msg) {
-    case WM_CREATE: g_started=GetTickCount64(); SetTimer(hwnd,1,100,nullptr); return 0;
-    case WM_TIMER:
-        if (!g_menu && GetTickCount64()-g_started >= 1800) { g_menu=true; InvalidateRect(hwnd,nullptr,TRUE); }
-        return 0;
+    case WM_CREATE: g_menu = true; return 0;
     case WM_AUTH_DONE:
         g_busy=false; g_hasLicense=(wp==1); InvalidateRect(hwnd,nullptr,TRUE);
         if(g_hasLicense) MessageBoxW(hwnd,L"Chatly ID подключён. Лицензия Bedrock активна.\nМир игры пока находится в разработке.",L"Dimonix",MB_OK|MB_ICONINFORMATION);
@@ -172,7 +168,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             else if(y>mid+104&&y<mid+159) MessageBoxW(hwnd,L"Независимый проект Dimonix. Не связан с Mojang или Microsoft.",L"About",MB_OK);
         } return 0;
     case WM_PAINT: { PAINTSTRUCT ps; HDC dc=BeginPaint(hwnd,&ps); Paint(hwnd,dc); EndPaint(hwnd,&ps); return 0; }
-    case WM_DESTROY: KillTimer(hwnd,1); PostQuitMessage(0); return 0;
+    case WM_DESTROY: PostQuitMessage(0); return 0;
     }
     return DefWindowProcW(hwnd,msg,wp,lp);
 }
