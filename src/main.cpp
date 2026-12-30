@@ -86,8 +86,8 @@ static bool DeviceLoginAndCheckLicense() {
     MessageBoxW(nullptr, prompt.c_str(), L"Вход через Chatly ID", MB_OK | MB_ICONINFORMATION);
 
     std::string token;
-    for (int i = 0; i < 150; ++i) {
-        Sleep(2000);
+    for (int i = 0; i < 100; ++i) {
+        Sleep(3000);
         std::string body = "{\"sessionId\":\"" + sessionId + "\",\"deviceSecret\":\"" + deviceSecret + "\"}";
         std::string poll;
         if (!HttpRequest(L"/api/device/poll", L"POST", body, L"", poll)) {
